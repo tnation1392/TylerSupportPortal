@@ -148,8 +148,8 @@ namespace TylerSupportPortal.Tests.Tests
         public void EnvironmentName_ShouldDefaultToDevelopment()
         {
             Assert.That(
-                ApiSettings.EnvironmentName,
-                Is.EqualTo("Development"));
+                ApiSettings.Environment,
+                Is.EqualTo(ApiEnvironment.Development));
         }
     }
 }
