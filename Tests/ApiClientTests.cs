@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Net;
 using System.Net.Http;
-using TylerSupportPortal.Tests.Services;
-using TylerSupportPortal.Tests.Models;
+using System.Text;
 using System.Text.Json;
+using TylerSupportPortal.Tests.Models;
+using TylerSupportPortal.Tests.Services;
 
 
 namespace TylerSupportPortal.Tests.Tests
@@ -47,6 +48,28 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(user.Name, Is.Not.Empty);
             Assert.That(user.Username, Is.Not.Empty);
             Assert.That(user.Email, Is.Not.Empty);
+        }
+
+        [Test]
+        public async Task PostAsync_ShouldCreatePost()
+        {
+            using var httpClient = new HttpClient();
+
+            httpClient.BaseAddress =
+                new Uri("https://jsonplaceholder.typicode.com/");
+
+            var apiClient = new ApiClient(httpClient);
+
+            var newPost = new
+            {
+                title = "My first automated POST",
+                body = "Testing API automation with C#",
+                userId = 1
+            };
+
+            using var response = await apiClient.PostAsync("posts", newPost);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Net.Http.Json;
 
 namespace TylerSupportPortal.Tests.Services
 {
@@ -14,6 +15,8 @@ namespace TylerSupportPortal.Tests.Services
         {
             _httpClient = httpClient;
         }
+
+
 
 
         public HttpClient HttpClient => _httpClient;
@@ -38,6 +41,13 @@ namespace TylerSupportPortal.Tests.Services
             };
 
             return JsonSerializer.Deserialize<T>(json, options);
+        }
+
+        public async Task<HttpResponseMessage> PostAsync<T>(
+        string endpoint,
+        T content)
+        {
+            return await _httpClient.PostAsJsonAsync(endpoint, content);
         }
     }
 }
