@@ -49,5 +49,12 @@ namespace TylerSupportPortal.Tests.Services
         {
             return await _httpClient.PostAsJsonAsync(endpoint, content);
         }
+
+        public async Task<HttpResponseMessage> PutAsync<T>(
+        string endpoint,
+        T content)
+        {
+            return await _httpClient.PutAsJsonAsync(endpoint, content);
+        }
     }
 }

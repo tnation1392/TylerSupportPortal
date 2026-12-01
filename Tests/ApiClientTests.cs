@@ -80,5 +80,50 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(createdPost.UserId, Is.EqualTo(newPost.userId));
             Assert.That(createdPost.Id, Is.GreaterThan(0));
         }
+
+        [Test]
+        public async Task GetAsync_ShouldReturnNotFound()
+        {
+            using var httpClient = new HttpClient();
+
+            httpClient.BaseAddress =
+                new Uri("https://jsonplaceholder.typicode.com/");
+
+            var apiClient = new ApiClient(httpClient);
+
+            using var response = await apiClient.HttpClient.GetAsync("posts/999999");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task PutAsync_ShouldUpdatePost()
+        {
+            using var httpClient = new HttpClient();
+
+            httpClient.BaseAddress =
+                new Uri("https://jsonplaceholder.typicode.com/");
+
+            var apiClient = new ApiClient(httpClient);
+
+            var updatedPost = new
+            {
+                id = 1,
+                title = "Updated support ticket",
+                body = "Testing PUT requests with C#",
+                userId = 1
+            };
+
+            using var response = await apiClient.PutAsync("posts/1", updatedPost);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            var result = await response.Content.ReadFromJsonAsync<ApiPost>();
+
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.Id, Is.EqualTo(1));
+            Assert.That(result.Title, Is.EqualTo(updatedPost.title));
+            Assert.That(result.Body, Is.EqualTo(updatedPost.body));
+        }
     }
 }
