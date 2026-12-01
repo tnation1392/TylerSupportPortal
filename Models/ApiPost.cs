@@ -5,6 +5,7 @@ using System.Net.Http;
 
 namespace TylerSupportPortal.Tests.Models
 {
+    //Creates an ApiPost object with a UserId, Id, Title, and Body.
     public class ApiPost
     {
         public int UserId { get; set; }

@@ -13,18 +13,33 @@ namespace TylerSupportPortal.Tests.Tests
 {
     internal class ApiClientTests
     {
+        private HttpClient _httpClient = null!;
+        private ApiClient _apiClient = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _httpClient = new HttpClient
+            {
+                BaseAddress = new Uri("https://jsonplaceholder.typicode.com/")
+            };
+
+            _apiClient = new ApiClient(_httpClient);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _httpClient.Dispose();
+        }
+
+
         // Tests the GetAsync method of the ApiClient class to ensure it returns a successful response and deserializes the response content into an ApiPost object.
         [Test]
         public async Task GetAsync_ShouldReturnSuccessfulResponse()
         {
-            using var httpClient = new HttpClient();
+            var apiPost = await _apiClient.GetAsync<ApiPost>("posts/1");
 
-            httpClient.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
-
-            var apiClient = new ApiClient(httpClient);
-
-            var apiPost = await apiClient.GetAsync<ApiPost>("posts/1");
-        
             Assert.That(apiPost, Is.Not.Null);
             Assert.That(apiPost.UserId, Is.EqualTo(1));
             Assert.That(apiPost.Id, Is.EqualTo(1));
@@ -37,14 +52,8 @@ namespace TylerSupportPortal.Tests.Tests
 
         // Tests the GetAsync method of the ApiClient class to ensure it returns a user and deserializes the response content into an ApiUser object.
         public async Task Get_Async_ShouldReturnUser()
-                    {
-            using var httpClient = new HttpClient();
-
-            httpClient.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
-
-            var apiClient = new ApiClient(httpClient);
-
-            var user = await apiClient.GetAsync<ApiUser>("users/1");
+        {
+            var user = await _apiClient.GetAsync<ApiUser>("users/1");
 
             Assert.That(user, Is.Not.Null);
             Assert.That(user.Id, Is.EqualTo(1));
@@ -104,13 +113,6 @@ namespace TylerSupportPortal.Tests.Tests
         [Test]
         public async Task PutAsync_ShouldUpdatePost()
         {
-            using var httpClient = new HttpClient();
-
-            httpClient.BaseAddress =
-                new Uri("https://jsonplaceholder.typicode.com/");
-
-            var apiClient = new ApiClient(httpClient);
-
             var updatedPost = new
             {
                 id = 1,
@@ -119,7 +121,7 @@ namespace TylerSupportPortal.Tests.Tests
                 userId = 1
             };
 
-            using var response = await apiClient.PutAsync("posts/1", updatedPost);
+            using var response = await _apiClient.PutAsync("posts/1", updatedPost);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
@@ -135,14 +137,7 @@ namespace TylerSupportPortal.Tests.Tests
         [Test]
         public async Task DeleteAsync_ShouldDeletePost()
         {
-            using var httpClient = new HttpClient();
-
-            httpClient.BaseAddress =
-                new Uri("https://jsonplaceholder.typicode.com/");
-
-            var apiClient = new ApiClient(httpClient);
-
-            using var response = await apiClient.DeleteAsync("posts/1");
+            var response = await _apiClient.DeleteAsync("posts/1");
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }

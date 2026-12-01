@@ -4,6 +4,7 @@ using System.Text;
 
 namespace TylerSupportPortal.Tests.Models
 {
+    //Creates an ApiUser object with an Id, Name, Username, and Email.
     internal class ApiUser
     {
         public int Id { get; set; }
