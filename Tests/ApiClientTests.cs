@@ -13,6 +13,7 @@ namespace TylerSupportPortal.Tests.Tests
 {
     internal class ApiClientTests
     {
+        // Tests the GetAsync method of the ApiClient class to ensure it returns a successful response and deserializes the response content into an ApiPost object.
         [Test]
         public async Task GetAsync_ShouldReturnSuccessfulResponse()
         {
@@ -34,6 +35,7 @@ namespace TylerSupportPortal.Tests.Tests
 
         [Test]
 
+        // Tests the GetAsync method of the ApiClient class to ensure it returns a user and deserializes the response content into an ApiUser object.
         public async Task Get_Async_ShouldReturnUser()
                     {
             using var httpClient = new HttpClient();
@@ -51,6 +53,7 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(user.Email, Is.Not.Empty);
         }
 
+        // Tests the PostAsync method of the ApiClient class to ensure it creates a new post and returns a successful response with the created post's details.
         [Test]
         public async Task PostAsync_ShouldCreatePost()
         {
@@ -81,6 +84,7 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(createdPost.Id, Is.GreaterThan(0));
         }
 
+        // Tests the GetAsync method of the ApiClient class to ensure it returns a NotFound response when requesting a non-existent post.
         [Test]
         public async Task GetAsync_ShouldReturnNotFound()
         {
@@ -96,6 +100,7 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
 
+        // Tests the PutAsync method of the ApiClient class to ensure it updates an existing post and returns a successful response with the updated post's details.
         [Test]
         public async Task PutAsync_ShouldUpdatePost()
         {
@@ -124,6 +129,22 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(result!.Id, Is.EqualTo(1));
             Assert.That(result.Title, Is.EqualTo(updatedPost.title));
             Assert.That(result.Body, Is.EqualTo(updatedPost.body));
+        }
+
+        // Tests the DeleteAsync method of the ApiClient class to ensure it deletes an existing post and returns a successful response.
+        [Test]
+        public async Task DeleteAsync_ShouldDeletePost()
+        {
+            using var httpClient = new HttpClient();
+
+            httpClient.BaseAddress =
+                new Uri("https://jsonplaceholder.typicode.com/");
+
+            var apiClient = new ApiClient(httpClient);
+
+            using var response = await apiClient.DeleteAsync("posts/1");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
     }
 }
