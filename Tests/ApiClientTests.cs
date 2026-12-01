@@ -143,5 +143,13 @@ namespace TylerSupportPortal.Tests.Tests
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
+        // Tests the EnvironmentName property of the ApiSettings class to ensure it defaults to "Development" when the TEST_ENV environment variable is not set.
+        [Test]
+        public void EnvironmentName_ShouldDefaultToDevelopment()
+        {
+            Assert.That(
+                ApiSettings.EnvironmentName,
+                Is.EqualTo("Development"));
+        }
     }
 }
