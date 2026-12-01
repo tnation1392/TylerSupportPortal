@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using TylerSupportPortal.Tests.Models;
@@ -70,6 +71,14 @@ namespace TylerSupportPortal.Tests.Tests
             using var response = await apiClient.PostAsync("posts", newPost);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+
+            var createdPost = await response.Content.ReadFromJsonAsync<ApiPost>();
+
+            Assert.That(createdPost, Is.Not.Null);
+            Assert.That(createdPost!.Title, Is.EqualTo(newPost.title));
+            Assert.That(createdPost.Body, Is.EqualTo(newPost.body));
+            Assert.That(createdPost.UserId, Is.EqualTo(newPost.userId));
+            Assert.That(createdPost.Id, Is.GreaterThan(0));
         }
     }
 }
