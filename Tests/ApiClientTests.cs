@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NUnit.Framework.Internal.Execution;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
@@ -7,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using TylerSupportPortal.Tests.Models;
 using TylerSupportPortal.Tests.Services;
+using TylerSupportPortal.Tests.Configuration;
 
 
 namespace TylerSupportPortal.Tests.Tests
@@ -21,7 +23,7 @@ namespace TylerSupportPortal.Tests.Tests
         {
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri("https://jsonplaceholder.typicode.com/")
+                BaseAddress = new Uri(ApiSettings.BaseUrl)
             };
 
             _apiClient = new ApiClient(_httpClient);
