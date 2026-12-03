@@ -54,6 +54,24 @@ public class ApiSettingsTests
             result,
             Is.EqualTo(ApiEnvironment.Development));
     }
+
+    [TestCase(ApiEnvironment.Development)]
+    [TestCase(ApiEnvironment.Testing)]
+    [TestCase(ApiEnvironment.Staging)]
+    [TestCase(ApiEnvironment.Production)]
+    public void GetBaseUrl_ShouldReturnCorrectUrl(
+    ApiEnvironment environment)
+    {
+        // Arrange
+        string expectedUrl =
+            "https://jsonplaceholder.typicode.com/";
+
+        // Act
+        string result = ApiSettings.GetBaseUrl(environment);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expectedUrl));
+    }
 }
 
 

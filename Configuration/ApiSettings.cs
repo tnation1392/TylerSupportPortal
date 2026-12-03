@@ -11,24 +11,29 @@ public static class ApiSettings
             System.Environment.GetEnvironmentVariable("TEST_ENV"));
 
     public static string BaseUrl { get; } =
-        System.Environment.GetEnvironmentVariable("TEST_API_URL")
-        ?? Environment switch
-        {
-            ApiEnvironment.Development =>
-                "https://jsonplaceholder.typicode.com/",
+    GetBaseUrl(Environment);
 
-            ApiEnvironment.Testing =>
-                "https://jsonplaceholder.typicode.com/",
+    internal static string GetBaseUrl(ApiEnvironment environment)
+    {
+        return System.Environment.GetEnvironmentVariable("TEST_API_URL")
+            ?? environment switch
+            {
+                ApiEnvironment.Development =>
+                    "https://jsonplaceholder.typicode.com/",
 
-            ApiEnvironment.Staging =>
-                "https://jsonplaceholder.typicode.com/",
+                ApiEnvironment.Testing =>
+                    "https://jsonplaceholder.typicode.com/",
 
-            ApiEnvironment.Production =>
-                "https://jsonplaceholder.typicode.com/",
+                ApiEnvironment.Staging =>
+                    "https://jsonplaceholder.typicode.com/",
 
-            _ => throw new InvalidOperationException(
-                $"Unknown test environment: {Environment}")
-        };
+                ApiEnvironment.Production =>
+                    "https://jsonplaceholder.typicode.com/",
+
+                _ => throw new InvalidOperationException(
+                    $"Unknown test environment: {environment}")
+            };
+    }
 
     internal static ApiEnvironment ParseEnvironment(
     string? environmentName)
