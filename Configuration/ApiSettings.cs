@@ -7,7 +7,8 @@ namespace TylerSupportPortal.Tests.Configuration;
 public static class ApiSettings
 {
     public static ApiEnvironment Environment { get; } =
-        GetEnvironment();
+        ParseEnvironment(
+            System.Environment.GetEnvironmentVariable("TEST_ENV"));
 
     public static string BaseUrl { get; } =
         System.Environment.GetEnvironmentVariable("TEST_API_URL")
@@ -29,11 +30,9 @@ public static class ApiSettings
                 $"Unknown test environment: {Environment}")
         };
 
-    private static ApiEnvironment GetEnvironment()
+    internal static ApiEnvironment ParseEnvironment(
+    string? environmentName)
     {
-        string? environmentName =
-            System.Environment.GetEnvironmentVariable("TEST_ENV");
-
         if (string.IsNullOrWhiteSpace(environmentName))
         {
             return ApiEnvironment.Development;
