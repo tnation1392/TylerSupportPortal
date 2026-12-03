@@ -67,7 +67,45 @@ public class ApiSettingsTests
             "https://jsonplaceholder.typicode.com/";
 
         // Act
-        string result = ApiSettings.GetBaseUrl(environment);
+        string result = ApiSettings.GetBaseUrl(environment, null);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expectedUrl));
+    }
+
+    [TestCase(ApiEnvironment.Development)]
+    [TestCase(ApiEnvironment.Testing)]
+    [TestCase(ApiEnvironment.Staging)]
+    [TestCase(ApiEnvironment.Production)]
+    public void GetBaseUrl_ShouldPrioritizeCustomUrl(
+    ApiEnvironment environment)
+    {
+        // Arrange
+        string customUrl = "https://custom-api.example.com/";
+
+        // Act
+        string result = ApiSettings.GetBaseUrl(
+            environment,
+            customUrl);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(customUrl));
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    public void GetBaseUrl_ShouldUseDefaultWhenOverrideIsEmpty(
+    string? apiUrlOverride)
+    {
+        // Arrange
+        string expectedUrl =
+            "https://jsonplaceholder.typicode.com/";
+
+        // Act
+        string result = ApiSettings.GetBaseUrl(
+            ApiEnvironment.Testing,
+            apiUrlOverride);
 
         // Assert
         Assert.That(result, Is.EqualTo(expectedUrl));
