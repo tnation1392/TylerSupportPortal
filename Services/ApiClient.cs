@@ -1,70 +1,87 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
+﻿
 using System.Net.Http.Json;
+using System.Text.Json;
+using TylerSupportPortal.Tests.Configuration;
 
-namespace TylerSupportPortal.Tests.Services
+namespace TylerSupportPortal.Tests.Services;
+
+public class ApiClient
 {
-    //Creates an ApiClient class that handles HTTP requests and responses.
-    public class ApiClient
+    // Stores the HttpClient used to send HTTP requests.
+    private readonly HttpClient _httpClient;
+
+    // Stores the configuration associated with this API client.
+    private readonly ApiConfiguration _configuration;
+
+    // CONSTRUCTOR
+    // Receives the dependencies required by ApiClient.
+    // HttpClient handles communication with the API.
+    // ApiConfiguration provides the environment and BaseUrl.
+    public ApiClient(
+     HttpClient httpClient,
+     ApiConfiguration configuration)
     {
-        private readonly HttpClient _httpClient;
+        _httpClient = httpClient;
+        _configuration = configuration;
 
-        // Initializes a new instance of the ApiClient class with the specified HttpClient.
-        public ApiClient(HttpClient httpClient)
+        // Apply the configured API URL to HttpClient.
+        _httpClient.BaseAddress = new Uri(_configuration.BaseUrl);
+    }
+
+    // GET REQUEST
+    // Retrieves data from an API endpoint.
+    // Generic type T allows us to deserialize different response models.
+    // Example: GetAsync<ApiPost>("posts/1")
+    public async Task<T?> GetAsync<T>(string endpoint)
+        where T : class
+    {
+        using var response = await _httpClient.GetAsync(endpoint);
+
+        // Throws an exception if the API returns an unsuccessful status code.
+        response.EnsureSuccessStatusCode();
+
+        // Reads the response body as JSON text.
+        string json = await response.Content.ReadAsStringAsync();
+
+        // Allows JSON property names to match C# properties
+        // regardless of capitalization.
+        var options = new JsonSerializerOptions
         {
-            _httpClient = httpClient;
-        }
+            PropertyNameCaseInsensitive = true
+        };
 
-        // Gets the HttpClient instance used by the ApiClient.
-        public HttpClient HttpClient => _httpClient;
+        // Converts the JSON response into the requested C# model.
+        return JsonSerializer.Deserialize<T>(json, options);
+    }
 
-        // Sends a GET request to the specified endpoint and returns the HttpResponseMessage.
-        public async Task<HttpResponseMessage> GetAsync(string endpoint)
-        {
-            return await _httpClient.GetAsync(endpoint);
-        }
-
-        // Sends a GET request to the specified endpoint and deserializes the response content into an object of type T.
-        public async Task<T?> GetAsync<T>(string endpoint)
-    where T : class
-        {
-            using var response = await _httpClient.GetAsync(endpoint);
-
-            response.EnsureSuccessStatusCode();
-
-            string json = await response.Content.ReadAsStringAsync();
-
-            var options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
-
-            return JsonSerializer.Deserialize<T>(json, options);
-        }
-
-        // Sends a POST request to the specified endpoint with the provided content and returns the HttpResponseMessage.
-        public async Task<HttpResponseMessage> PostAsync<T>(
+    // POST REQUEST
+    // Sends new data to an API endpoint.
+    // Generic type T allows us to submit different models or objects.
+    // Example: PostAsync("posts", newPost)
+    public async Task<HttpResponseMessage> PostAsync<T>(
         string endpoint,
         T content)
-        {
-            return await _httpClient.PostAsJsonAsync(endpoint, content);
-        }
+    {
+        return await _httpClient.PostAsJsonAsync(endpoint, content);
+    }
 
-        // Sends a PUT request to the specified endpoint with the provided content and returns the HttpResponseMessage.
-        public async Task<HttpResponseMessage> PutAsync<T>(
+    // PUT REQUEST
+    // Updates an existing resource at an API endpoint.
+    // Sends the supplied object as JSON.
+    // Example: PutAsync("posts/1", updatedPost)
+    public async Task<HttpResponseMessage> PutAsync<T>(
         string endpoint,
         T content)
-        {
-            return await _httpClient.PutAsJsonAsync(endpoint, content);
-        }
+    {
+        return await _httpClient.PutAsJsonAsync(endpoint, content);
+    }
 
-        // Sends a DELETE request to the specified endpoint and returns the HttpResponseMessage.
-        public async Task<HttpResponseMessage> DeleteAsync(string endpoint)
-        {
-            return await _httpClient.DeleteAsync(endpoint);
-        }
+    // DELETE REQUEST
+    // Deletes a resource at an API endpoint.
+    // Example: DeleteAsync("posts/1")
+    public async Task<HttpResponseMessage> DeleteAsync(
+        string endpoint)
+    {
+        return await _httpClient.DeleteAsync(endpoint);
     }
 }
