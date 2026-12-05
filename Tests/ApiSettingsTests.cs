@@ -6,6 +6,7 @@ using TylerSupportPortal.Tests.Configuration;
 
 namespace TylerSupportPortal.Tests.Tests;
 
+/// <summary>
 public class ApiSettingsTests
 {
     [TestCase("Development", ApiEnvironment.Development)]
@@ -23,6 +24,7 @@ public class ApiSettingsTests
         Assert.That(result, Is.EqualTo(expectedEnvironment));
     }
 
+    //Test cases for invalid environment names
     [TestCase("Testng")]
     [TestCase("RandomValue")]
     [TestCase("99")]
@@ -40,6 +42,7 @@ public class ApiSettingsTests
             Does.Contain(environmentName));
     }
 
+    //Test cases for null, empty, or whitespace environment names
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
@@ -55,6 +58,7 @@ public class ApiSettingsTests
             Is.EqualTo(ApiEnvironment.Development));
     }
 
+    //Test to make sure the BaseUrl returns correctly
     [TestCase(ApiEnvironment.Development)]
     [TestCase(ApiEnvironment.Testing)]
     [TestCase(ApiEnvironment.Staging)]
@@ -73,6 +77,7 @@ public class ApiSettingsTests
         Assert.That(result, Is.EqualTo(expectedUrl));
     }
 
+    //Test showing that BaseUrl prioritizes the custom url given over the default
     [TestCase(ApiEnvironment.Development)]
     [TestCase(ApiEnvironment.Testing)]
     [TestCase(ApiEnvironment.Staging)]
@@ -92,6 +97,7 @@ public class ApiSettingsTests
         Assert.That(result, Is.EqualTo(customUrl));
     }
 
+    //Test to show that BaseUrl uses the default when the override is empty
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
@@ -109,6 +115,52 @@ public class ApiSettingsTests
 
         // Assert
         Assert.That(result, Is.EqualTo(expectedUrl));
+    }
+
+    //Test to show the ApiConfiguration stores the correct environment and BaseUrl
+    [Test]
+    public void ApiConfiguration_ShouldStoreEnvironmentAndBaseUrl()
+    {
+        // Arrange
+        var configuration = new ApiConfiguration(
+            ApiEnvironment.Testing,
+            "https://testing-api.example.com/");
+
+        // Assert
+        Assert.That(
+            configuration.Environment,
+            Is.EqualTo(ApiEnvironment.Testing));
+
+        Assert.That(
+            configuration.BaseUrl,
+            Is.EqualTo("https://testing-api.example.com/"));
+    }
+
+    //Testing that multiple ApiConfigurations can exist and not cause issues
+    [Test]
+    public void ApiConfiguration_ShouldSupportMultipleConfigurations()
+    {
+        // Arrange
+        var testingConfig = new ApiConfiguration(
+            ApiEnvironment.Testing,
+            "https://testing-api.example.com/");
+
+        var stagingConfig = new ApiConfiguration(
+            ApiEnvironment.Staging,
+            "https://staging-api.example.com/");
+
+        // Assert
+        Assert.That(
+            testingConfig.Environment,
+            Is.EqualTo(ApiEnvironment.Testing));
+
+        Assert.That(
+            stagingConfig.Environment,
+            Is.EqualTo(ApiEnvironment.Staging));
+
+        Assert.That(
+            testingConfig.BaseUrl,
+            Is.Not.EqualTo(stagingConfig.BaseUrl));
     }
 }
 
