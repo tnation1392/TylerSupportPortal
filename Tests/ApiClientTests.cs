@@ -174,5 +174,27 @@ namespace TylerSupportPortal.Tests.Tests
                 ApiSettings.Environment,
                 Is.EqualTo(ApiEnvironment.Development));
         }
+
+        //Testing that ApiClient should use the BaseUrl from configuration
+        [Test]
+        public void ApiClient_ShouldUseConfiguredBaseUrl()
+        {
+            // Arrange
+            using var httpClient = new HttpClient();
+
+            var configuration = new ApiConfiguration(
+                ApiEnvironment.Testing,
+                "https://testing-api.example.com/");
+
+            // Act
+            var apiClient = new ApiClient(
+                httpClient,
+                configuration);
+
+            // Assert
+            Assert.That(
+                httpClient.BaseAddress,
+                Is.EqualTo(new Uri("https://testing-api.example.com/")));
+        }
     }
 }
