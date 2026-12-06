@@ -90,6 +90,24 @@ public class ApiClient
         return await _httpClient.PostAsJsonAsync(endpoint, content);
     }
 
+    //Post request with request-specific headers
+    public async Task<HttpResponseMessage> PostWithHeaderAsync<T>(
+    string endpoint,
+    T content,
+    string headerName,
+    string headerValue)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            endpoint);
+
+        request.Content = JsonContent.Create(content);
+
+        request.Headers.Add(headerName, headerValue);
+
+        return await _httpClient.SendAsync(request);
+    }
+
     // PUT REQUEST
     // Updates an existing resource at an API endpoint.
     // Sends the supplied object as JSON.
