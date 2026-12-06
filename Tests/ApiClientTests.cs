@@ -231,5 +231,44 @@ namespace TylerSupportPortal.Tests.Tests
                 _httpClient.DefaultRequestHeaders.GetValues(headerName),
                 Does.Contain(headerValue));
         }
+
+        [Test]
+        public async Task GetWithHeaderAsync_ShouldReturnSuccessfulResponse()
+        {
+            // Arrange
+            string endpoint = "posts/1";
+            string headerName = "X-Client-Name";
+            string headerValue = "TylerQA";
+
+            // Act
+            using var response = await _apiClient.GetWithHeaderAsync(
+                endpoint,
+                headerName,
+                headerValue);
+
+            // Assert
+            Assert.That(
+                response.StatusCode,
+                Is.EqualTo(HttpStatusCode.OK));
+        }
+
+        [Test]
+        public async Task GetWithHeaderAsync_ShouldNotAddHeaderToDefaultHeaders()
+        {
+            // Arrange
+            string headerName = "X-Client-Name";
+            string headerValue = "TylerQA";
+
+            // Act
+            using var response = await _apiClient.GetWithHeaderAsync(
+                "posts/1",
+                headerName,
+                headerValue);
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Contains(headerName),
+                Is.False);
+        }
     }
 }

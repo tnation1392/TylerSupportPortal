@@ -64,6 +64,21 @@ public class ApiClient
         return JsonSerializer.Deserialize<T>(json, options);
     }
 
+    // Sends a GET request with an additional request-specific header.
+    public async Task<HttpResponseMessage> GetWithHeaderAsync(
+        string endpoint,
+        string headerName,
+        string headerValue)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            endpoint);
+
+        request.Headers.Add(headerName, headerValue);
+
+        return await _httpClient.SendAsync(request);
+    }
+
     // POST REQUEST
     // Sends new data to an API endpoint.
     // Generic type T allows us to submit different models or objects.
