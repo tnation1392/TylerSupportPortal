@@ -196,5 +196,40 @@ namespace TylerSupportPortal.Tests.Tests
                 httpClient.BaseAddress,
                 Is.EqualTo(new Uri("https://testing-api.example.com/")));
         }
+
+        // Verifies that ApiClient automatically configures
+        // the Accept header to request JSON responses.
+        [Test]
+        public void ApiClient_ShouldIncludeJsonAcceptHeader()
+        {
+            // Arrange & Act
+            var acceptHeader = _httpClient.DefaultRequestHeaders.Accept;
+
+            // Assert
+            Assert.That(
+                acceptHeader.ToString(),
+                Does.Contain("application/json"));
+        }
+
+        // Verifies that ApiClient can add custom HTTP headers.
+        [Test]
+        public void ApiClient_ShouldAddCustomHeader()
+        {
+            // Arrange
+            string headerName = "X-Client-Name";
+            string headerValue = "TylerQA";
+
+            // Act
+            _apiClient.AddHeader(headerName, headerValue);
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Contains(headerName),
+                Is.True);
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.GetValues(headerName),
+                Does.Contain(headerValue));
+        }
     }
 }

@@ -26,6 +26,16 @@ public class ApiClient
 
         // Apply the configured API URL to HttpClient.
         _httpClient.BaseAddress = new Uri(_configuration.BaseUrl);
+
+        _httpClient.DefaultRequestHeaders.Accept.Add(
+        new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue(
+        "application/json"));
+    }
+
+    // Adds a custom HTTP header to all subsequent requests.
+    public void AddHeader(string name, string value)
+    {
+        _httpClient.DefaultRequestHeaders.Add(name, value);
     }
 
     // GET REQUEST
