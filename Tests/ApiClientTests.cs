@@ -321,5 +321,37 @@ namespace TylerSupportPortal.Tests.Tests
                 _httpClient.DefaultRequestHeaders.Contains(headerName),
                 Is.False);
         }
+
+        // Verifies that the custom header is included in the request sent by PostWithHeaderAsync.
+        [Test]
+        public async Task PostWithHeaderAsync_ShouldIncludeCustomHeader()
+        {
+            // Arrange
+            string headerName = "X-Post-Client";
+            string headerValue = "TylerQA";
+
+            var newPost = new
+            {
+                Title = "Testing headers",
+                Body = "Verifying custom header transmission.",
+                UserId = 1
+            };
+
+            // Act
+            using var response = await _apiClient.PostWithHeaderAsync(
+                "posts",
+                newPost,
+                headerName,
+                headerValue);
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Contains(headerName),
+                Is.True);
+
+            Assert.That(
+                response.RequestMessage.Headers.GetValues(headerName),
+                Does.Contain(headerValue));
+        }
     }
 }
