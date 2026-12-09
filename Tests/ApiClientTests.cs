@@ -353,5 +353,30 @@ namespace TylerSupportPortal.Tests.Tests
                 response.RequestMessage.Headers.GetValues(headerName),
                 Does.Contain(headerValue));
         }
+
+        [Test]
+        public async Task PutWithHeaderAsync_ShouldReturnSuccessfulResponse()
+        {
+            // Arrange
+            var updatedPost = new
+            {
+                Id = 1,
+                Title = "Updated with custom header",
+                Body = "Testing PUT requests with headers.",
+                UserId = 1
+            };
+
+            // Act
+            using var response = await _apiClient.PutWithHeaderAsync(
+                "posts/1",
+                updatedPost,
+                "X-Update-Client",
+                "TylerQA");
+
+            // Assert
+            Assert.That(
+                response.StatusCode,
+                Is.EqualTo(HttpStatusCode.OK));
+        }
     }
 }

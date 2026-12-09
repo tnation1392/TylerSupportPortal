@@ -119,6 +119,24 @@ public class ApiClient
         return await _httpClient.PutAsJsonAsync(endpoint, content);
     }
 
+    // PUT REQUEST WITH HEADER
+    public async Task<HttpResponseMessage> PutWithHeaderAsync<T>(
+    string endpoint,
+    T content,
+    string headerName,
+    string headerValue)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Put,
+            endpoint);
+
+        request.Content = JsonContent.Create(content);
+
+        request.Headers.Add(headerName, headerValue);
+
+        return await _httpClient.SendAsync(request);
+    }
+
     // DELETE REQUEST
     // Deletes a resource at an API endpoint.
     // Example: DeleteAsync("posts/1")
