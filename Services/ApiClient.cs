@@ -1,5 +1,6 @@
 ﻿
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using TylerSupportPortal.Tests.Configuration;
 
@@ -159,5 +160,12 @@ public class ApiClient
         request.Headers.Add(headerName, headerValue);
 
         return await _httpClient.SendAsync(request);
+    }
+
+    // Sets the Authorization header to use a Bearer token for authentication.
+    public void SetBearerToken(string token)
+    {
+        _httpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
     }
 }

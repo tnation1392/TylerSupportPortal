@@ -399,5 +399,56 @@ namespace TylerSupportPortal.Tests.Tests
                 Is.True);
 
         }
+
+        // Verifies that the Authorization header is set correctly when using SetBearerToken.
+        [Test]
+        public void SetBearerToken_ShouldConfigureAuthorizationHeader()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            // Act
+            _apiClient.SetBearerToken(token);
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization.Parameter,
+                Is.EqualTo(token));
+        }
+
+        // Verifies that the Authorization header is included in requests after calling SetBearerToken.
+        [Test]
+        public async Task GetAsync_ShouldIncludeBearerToken()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            _apiClient.SetBearerToken(token);
+
+            // Act
+            using var response = await _apiClient.GetAsync(
+                "posts/1");
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization.Parameter,
+                Is.EqualTo(token));
+        }
     }
 }
