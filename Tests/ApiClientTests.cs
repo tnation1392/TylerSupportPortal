@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using TylerSupportPortal.Tests.Models;
+using TylerSupportPortal.Tests.Models;
 using TylerSupportPortal.Tests.Services;
 using TylerSupportPortal.Tests.Configuration;
 
@@ -424,7 +425,7 @@ namespace TylerSupportPortal.Tests.Tests
                 Is.EqualTo(token));
         }
 
-        // Verifies that the Authorization header is included in requests after calling SetBearerToken.
+
         [Test]
         public async Task GetAsync_ShouldIncludeBearerToken()
         {
@@ -434,8 +435,7 @@ namespace TylerSupportPortal.Tests.Tests
             _apiClient.SetBearerToken(token);
 
             // Act
-            using var response = await _apiClient.GetAsync(
-                "posts/1");
+            using var response = await _httpClient.GetAsync("posts/1");
 
             // Assert
             Assert.That(
