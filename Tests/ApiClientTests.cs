@@ -378,5 +378,26 @@ namespace TylerSupportPortal.Tests.Tests
                 response.StatusCode,
                 Is.EqualTo(HttpStatusCode.OK));
         }
+
+        // Verifies that the custom header is included in the request sent by DeleteWithHeaderAsync.
+        [Test]
+        public async Task DeleteWithHeaderAsync_ShouldIncludeCustomHeader()
+        {
+            // Arrange
+            string headerName = "X-Delete-Client";
+            string headerValue = "TylerQA";
+
+            // Act
+            using var response = await _apiClient.DeleteWithHeaderAsync(
+                "posts/1",
+                headerName,
+                headerValue);
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Contains(headerName),
+                Is.True);
+
+        }
     }
 }

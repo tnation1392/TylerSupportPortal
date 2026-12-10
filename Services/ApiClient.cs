@@ -145,4 +145,19 @@ public class ApiClient
     {
         return await _httpClient.DeleteAsync(endpoint);
     }
+
+    // DELETE REQUEST WITH HEADER
+    public async Task<HttpResponseMessage> DeleteWithHeaderAsync(
+    string endpoint,
+    string headerName,
+    string headerValue)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete,
+            endpoint);
+
+        request.Headers.Add(headerName, headerValue);
+
+        return await _httpClient.SendAsync(request);
+    }
 }
