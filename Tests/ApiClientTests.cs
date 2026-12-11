@@ -450,5 +450,56 @@ namespace TylerSupportPortal.Tests.Tests
                 response.RequestMessage.Headers.Authorization.Parameter,
                 Is.EqualTo(token));
         }
+
+        // Verifies that the Authorization header is cleared when using ClearBearerToken.
+        [Test]
+        public void ClearBearerToken_ShouldRemoveAuthorizationHeader()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            _apiClient.SetBearerToken(token);
+
+            // Act
+            _apiClient.ClearBearerToken();
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization,
+                Is.Null);
+        }
+
+        // Verifies that the Authorization header is not included in requests after calling ClearBearerToken.
+        [Test]
+        public async Task GetAsync_ShouldNotIncludeBearerTokenAfterClearing()
+        {
+            // Arrange
+            _apiClient.SetBearerToken("abc123xyz");
+
+            // Act
+            _apiClient.ClearBearerToken();
+
+            using var response = await _httpClient.GetAsync("posts/1");
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Authorization,
+                Is.Null);
+        }
+
+        // Verifies that SetBearerToken throws an exception when given an invalid token (null, empty, or whitespace).
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void SetBearerToken_ShouldRejectInvalidTokens(string? token)
+        {
+            // Act & Assert
+            var exception = Assert.Throws<ArgumentException>(
+                () => _apiClient.SetBearerToken(token!));
+
+            Assert.That(
+                exception!.Message,
+                Does.Contain("Bearer token cannot be empty."));
+        }
     }
 }

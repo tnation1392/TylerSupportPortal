@@ -165,7 +165,20 @@ public class ApiClient
     // Sets the Authorization header to use a Bearer token for authentication.
     public void SetBearerToken(string token)
     {
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            throw new ArgumentException(
+                "Bearer token cannot be empty.",
+                nameof(token));
+        }
+
         _httpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
+    }
+
+    // Clears the Authorization header, removing any Bearer token that was previously set.
+    public void ClearBearerToken()
+    {
+        _httpClient.DefaultRequestHeaders.Authorization = null;
     }
 }
