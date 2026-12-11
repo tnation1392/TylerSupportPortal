@@ -501,5 +501,25 @@ namespace TylerSupportPortal.Tests.Tests
                 exception!.Message,
                 Does.Contain("Bearer token cannot be empty."));
         }
+
+        // Verifies that calling SetBearerToken multiple times replaces the existing token with the new one.
+        [Test]
+        public void SetBearerToken_ShouldReplaceExistingToken()
+        {
+            // Arrange
+            _apiClient.SetBearerToken("admin-token");
+
+            // Act
+            _apiClient.SetBearerToken("user-token");
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization.Parameter,
+                Is.EqualTo("user-token"));
+        }
     }
 }
