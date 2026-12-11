@@ -521,5 +521,130 @@ namespace TylerSupportPortal.Tests.Tests
                 _httpClient.DefaultRequestHeaders.Authorization.Parameter,
                 Is.EqualTo("user-token"));
         }
+
+        // Verifies that HasBearerToken returns true when a token is set and false when no token is set.
+        [Test]
+        public void HasBearerToken_ShouldReturnTrueWhenTokenExists()
+        {
+            // Arrange
+            _apiClient.SetBearerToken("abc123xyz");
+
+            // Act
+            bool result = _apiClient.HasBearerToken();
+
+            // Assert
+            Assert.That(result, Is.True);
+        }
+
+        // Verifies that HasBearerToken returns false when no token is set.
+        [Test]
+        public void HasBearerToken_ShouldReturnFalseWhenNoTokenExists()
+        {
+            // Arrange
+            _apiClient.ClearBearerToken();
+
+            // Act
+            bool result = _apiClient.HasBearerToken();
+
+            // Assert
+            Assert.That(result, Is.False);
+        }
+
+        // Verifies that PostAsync includes the Bearer token in the Authorization header when a token is set.
+        [Test]
+        public async Task PostAsync_ShouldIncludeBearerToken()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            _apiClient.SetBearerToken(token);
+
+            var newPost = new
+            {
+                Title = "Authentication test",
+                Body = "Testing POST with Bearer authentication.",
+                UserId = 1
+            };
+
+            // Act
+            using var response = await _apiClient.PostAsync(
+                "posts",
+                newPost);
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization.Parameter,
+                Is.EqualTo(token));
+        }
+
+        // Verifies that PutAsync includes the Bearer token in the Authorization header when a token is set.
+        [Test]
+        public async Task PutAsync_ShouldIncludeBearerToken()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            _apiClient.SetBearerToken(token);
+
+            var updatedPost = new
+            {
+                Id = 1,
+                Title = "Authenticated update",
+                Body = "Testing PUT with Bearer authentication.",
+                UserId = 1
+            };
+
+            // Act
+            using var response = await _apiClient.PutAsync(
+                "posts/1",
+                updatedPost);
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization.Parameter,
+                Is.EqualTo(token));
+        }
+
+        // Verifies that DeleteAsync includes the Bearer token in the Authorization header when a token is set.
+        [Test]
+        public async Task DeleteAsync_ShouldIncludeBearerToken()
+        {
+            // Arrange
+            string token = "abc123xyz";
+
+            _apiClient.SetBearerToken(token);
+
+            // Act
+            using var response = await _apiClient.DeleteAsync("posts/1");
+
+            // Assert
+            Assert.That(
+                response.RequestMessage!.Headers.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                response.RequestMessage.Headers.Authorization.Parameter,
+                Is.EqualTo(token));
+        }
     }
 }

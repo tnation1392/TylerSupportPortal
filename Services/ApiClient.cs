@@ -181,4 +181,10 @@ public class ApiClient
     {
         _httpClient.DefaultRequestHeaders.Authorization = null;
     }
+
+    // Checks if the Authorization header is set with a Bearer token.
+    public bool HasBearerToken()
+    {
+        return _httpClient.DefaultRequestHeaders.Authorization != null;
+    }
 }
