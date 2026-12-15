@@ -699,5 +699,52 @@ namespace TylerSupportPortal.Tests.Tests
                 posts,
                 Has.All.Property(nameof(ApiPost.UserId)).EqualTo(userId));
         }
+
+        // Verifies that GetAsync supports multiple query parameters in the request URL.
+        [Test]
+        public async Task GetAsync_ShouldSupportMultipleQueryParameters()
+        {
+            // Arrange
+            var parameters = new Dictionary<string, string>
+    {
+        { "userId", "1" },
+        { "id", "1" }
+    };
+
+            // Act
+            var posts = await _apiClient.GetAsync<ApiPost[]>(
+                "posts",
+                parameters);
+
+            // Assert
+            Assert.That(posts, Is.Not.Null);
+            Assert.That(posts, Has.Length.EqualTo(1));
+
+            Assert.That(posts![0].UserId, Is.EqualTo(1));
+            Assert.That(posts[0].Id, Is.EqualTo(1));
+        }
+
+        // Verifies that GetAsync correctly appends query parameters to an endpoint that already contains a query string.
+        [Test]
+        public async Task GetAsync_ShouldAppendParametersToExistingQueryString()
+        {
+            // Arrange
+            var parameters = new Dictionary<string, string>
+    {
+        { "id", "1" }
+    };
+
+            // Act
+            var posts = await _apiClient.GetAsync<ApiPost[]>(
+                "posts?userId=1",
+                parameters);
+
+            // Assert
+            Assert.That(posts, Is.Not.Null);
+            Assert.That(posts, Has.Length.EqualTo(1));
+
+            Assert.That(posts![0].UserId, Is.EqualTo(1));
+            Assert.That(posts[0].Id, Is.EqualTo(1));
+        }
     }
 }
