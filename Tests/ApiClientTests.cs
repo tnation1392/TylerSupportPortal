@@ -31,6 +31,13 @@ namespace TylerSupportPortal.Tests.Tests
             _apiClient = new ApiClient(
                 _httpClient,
                 configuration);
+
+            if (!string.IsNullOrWhiteSpace(ApiSettings.AccessToken))
+            {
+                _apiClient.SetBearerToken(ApiSettings.AccessToken);
+            }
+
+
         }
 
         // TEARDOWN
@@ -645,6 +652,52 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(
                 response.RequestMessage.Headers.Authorization.Parameter,
                 Is.EqualTo(token));
+        }
+
+        // Verifies that the SetUp method applies the configured access token from ApiSettings to the HttpClient.
+        [Test]
+        public void SetUp_ShouldApplyConfiguredAccessToken()
+        {
+            // Arrange
+            string? accessToken = ApiSettings.AccessToken;
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                Assert.Ignore("No API access token is configured.");
+            }
+
+            // Assert
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization,
+                Is.Not.Null);
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization!.Scheme,
+                Is.EqualTo("Bearer"));
+
+            Assert.That(
+                _httpClient.DefaultRequestHeaders.Authorization.Parameter,
+                Is.EqualTo(accessToken));
+        }
+
+        // Verifies that GetPostsByUserId returns posts that match the specified userId.
+        [Test]
+        public async Task GetPostsByUserId_ShouldReturnMatchingPosts()
+        {
+            // Arrange
+            int userId = 1;
+
+            // Act
+            var posts = await _apiClient.GetAsync<ApiPost[]>(
+                $"posts?userId={userId}");
+
+            // Assert
+            Assert.That(posts, Is.Not.Null);
+            Assert.That(posts, Is.Not.Empty);
+
+            Assert.That(
+                posts,
+                Has.All.Property(nameof(ApiPost.UserId)).EqualTo(userId));
         }
     }
 }

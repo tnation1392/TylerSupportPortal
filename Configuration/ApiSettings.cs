@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,9 +12,13 @@ public static class ApiSettings
             System.Environment.GetEnvironmentVariable("TEST_ENV"));
 
     public static string BaseUrl { get; } =
-     GetBaseUrl(
-         Environment,
-         System.Environment.GetEnvironmentVariable("TEST_API_URL"));
+        GetBaseUrl(
+            Environment,
+            System.Environment.GetEnvironmentVariable("TEST_API_URL"));
+
+    // Lesson 76: Authentication configuration
+    public static string? AccessToken { get; } =
+        System.Environment.GetEnvironmentVariable("TEST_API_TOKEN");
 
     internal static string GetBaseUrl(
         ApiEnvironment environment,
@@ -44,7 +49,7 @@ public static class ApiSettings
     }
 
     internal static ApiEnvironment ParseEnvironment(
-    string? environmentName)
+        string? environmentName)
     {
         if (string.IsNullOrWhiteSpace(environmentName))
         {

@@ -80,6 +80,25 @@ public class ApiClient
         return await _httpClient.SendAsync(request);
     }
 
+    // Sends a GET request with query parameters.
+    public async Task<T?> GetAsync<T>(
+    string endpoint,
+    Dictionary<string, string> queryParameters)
+    where T : class
+    {
+        using var queryContent =
+            new FormUrlEncodedContent(queryParameters);
+
+        string queryString =
+            await queryContent.ReadAsStringAsync();
+
+        string separator = endpoint.Contains('?') ? "&" : "?";
+
+        string requestUrl = $"{endpoint}{separator}{queryString}";
+
+        return await GetAsync<T>(requestUrl);
+    }
+
     // POST REQUEST
     // Sends new data to an API endpoint.
     // Generic type T allows us to submit different models or objects.
@@ -187,4 +206,7 @@ public class ApiClient
     {
         return _httpClient.DefaultRequestHeaders.Authorization != null;
     }
+
+    public static string? AccessToken { get; } =
+    System.Environment.GetEnvironmentVariable("TEST_API_TOKEN");
 }
