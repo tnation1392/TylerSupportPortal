@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+	<EnvironmentVariables>
+	  <TEST_API_TOKEN>test-bearer-token-12345</TEST_API_TOKEN>
+	  <TEST_ENV>Development</TEST_ENV>
+	</EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
