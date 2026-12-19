@@ -158,7 +158,6 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(result.Body, Is.EqualTo(updatedPost.body));
         }
 
-
         // DELETE TEST
         // Verifies that a post can be deleted successfully.
         [Test]
@@ -240,10 +239,67 @@ namespace TylerSupportPortal.Tests.Tests
                 Does.Contain(headerValue));
         }
 
-        
+        // Verifies that GetAsync returns a response with the correct Content-Type header.
+        [Test]
+        public async Task GetAsync_ShouldReturnJsonContentType()
+        {
+            // Arrange
+            var response = await _httpClient.GetAsync("posts/1");
 
-        
+            // Assert
+            Assert.That(response.Content.Headers.ContentType?.MediaType,
+                Is.EqualTo("application/json"));
+        }
 
-       
+        // Verifies that GetAsync returns a response body that contains expected JSON properties.
+        [Test]
+        public async Task GetAsync_ShouldReturnResponseBody()
+        {
+            // Arrange
+            var response = await _httpClient.GetAsync("posts/1");
+
+            // Act
+            string responseBody =
+                await response.Content.ReadAsStringAsync();
+
+            // Assert
+            Assert.That(responseBody, Is.Not.Empty);
+            Assert.That(responseBody, Does.Contain("userId"));
+            Assert.That(responseBody, Does.Contain("title"));
+        }
+
+        // Verifies that GetAsync correctly deserializes the response into an ApiPost object.
+        [Test]
+        public async Task GetAsync_ShouldDeserializeResponseIntoApiPost()
+        {
+            // Arrange
+            var response = await _httpClient.GetAsync("posts/1");
+
+            // Act
+            ApiPost? post =
+                await response.Content.ReadFromJsonAsync<ApiPost>();
+
+            // Assert
+            Assert.That(post, Is.Not.Null);
+            Assert.That(post!.Id, Is.EqualTo(1));
+            Assert.That(post.UserId, Is.EqualTo(1));
+            Assert.That(post.Title, Is.Not.Empty);
+            Assert.That(post.Body, Is.Not.Empty);
+        }
+
+        // Verifies that GetAsync returns a deserialized ApiPost object with expected property values.
+        [Test]
+        public async Task GetAsync_ShouldReturnDeserializedApiPost()
+        {
+            // Act
+            ApiPost? post = await _apiClient.GetAsync<ApiPost>("posts/1");
+
+            // Assert
+            Assert.That(post, Is.Not.Null);
+            Assert.That(post!.Id, Is.EqualTo(1));
+            Assert.That(post.UserId, Is.EqualTo(1));
+            Assert.That(post.Title, Is.Not.Empty);
+            Assert.That(post.Body, Is.Not.Empty);
+        }
     }
 }
