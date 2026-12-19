@@ -42,6 +42,8 @@ public class ApiClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(endpoint);
 
+
+
         using var response = await _httpClient.GetAsync(endpoint);
 
         response.EnsureSuccessStatusCode();
@@ -79,6 +81,14 @@ public class ApiClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(endpoint);
         ArgumentNullException.ThrowIfNull(queryParameters);
+
+        // Reject null values in the query parameters.
+        if (queryParameters.Values.Any(value => value == null))
+        {
+            throw new ArgumentException(
+                "Query parameter values cannot be null.",
+                nameof(queryParameters));
+        }
 
         // Reject empty or whitespace-only parameter names.
         if (queryParameters.Keys.Any(string.IsNullOrWhiteSpace))
