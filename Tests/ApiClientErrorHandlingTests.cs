@@ -189,4 +189,63 @@ internal partial class ApiClientTests
 
         Assert.That(exception!.StatusCode, Is.EqualTo(statusCode));
     }
+
+    // Verifies that GetAsync correctly deserializes different error messages returned by the API.
+    [TestCase("Post not found")]
+    [TestCase("Invalid request")]
+    [TestCase("Access denied")]
+    [TestCase("Internal server error")]
+    public async Task GetAsync_ShouldDeserializeDifferentErrorMessages(
+    string expectedMessage)
+    {
+        // Arrange
+        string json =
+            $$"""{"message":"{{expectedMessage}}"}""";
+
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            json);
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/1");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.EqualTo(expectedMessage));
+    }
+
+    // Verifies that GetAsync correctly handles error responses that do not contain a message field.
+    [Test]
+    public async Task GetAsync_ShouldHandleErrorResponseWithoutMessage()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            """{"status":400}""");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/1");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.Null);
+    }
 }
