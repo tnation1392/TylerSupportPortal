@@ -301,5 +301,34 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(post.Title, Is.Not.Empty);
             Assert.That(post.Body, Is.Not.Empty);
         }
+
+        [Test]
+        public async Task GetAsync_ShouldReturnExpectedPostTitle()
+        {
+            // Act
+            ApiPost? post = await _apiClient.GetAsync<ApiPost>("posts/1");
+
+            // Assert
+            Assert.That(post, Is.Not.Null);
+            Assert.That(
+                post!.Title,
+                Is.EqualTo("sunt aut facere repellat provident occaecati excepturi optio reprehenderit"));
+        }
+
+        [Test]
+        public async Task GetAsync_ShouldReturnListOfApiPosts()
+        {
+            // Act
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Assert
+            Assert.That(posts, Is.Not.Null);
+            Assert.That(posts, Is.Not.Empty);
+            Assert.That(posts!.Count, Is.EqualTo(100));
+            Assert.That(posts[0].Id, Is.EqualTo(1));
+            Assert.That(posts[1].Id, Is.EqualTo(2));
+            Assert.That(posts[2].Id, Is.EqualTo(3));
+        }
     }
 }
