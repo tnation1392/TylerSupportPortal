@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using TylerSupportPortal.Tests.Configuration;
 using TylerSupportPortal.Tests.Models;
 using TylerSupportPortal.Tests.Services;
+using System.Text.Json;
 
 namespace TylerSupportPortal.Tests.Tests;
 
@@ -247,5 +248,57 @@ internal partial class ApiClientTests
         // Assert
         Assert.That(error, Is.Not.Null);
         Assert.That(error!.Message, Is.Null);
+    }
+
+    // Verifies that GetAsync correctly handles error responses that contain an empty message field.
+    [Test]
+    public async Task GetAsync_ShouldHandleEmptyErrorResponse()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            "");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/1");
+
+        string responseBody =
+            await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.That(response.StatusCode,
+            Is.EqualTo(HttpStatusCode.BadRequest));
+
+        Assert.That(responseBody, Is.Empty);
+    }
+
+    // Verifies that GetAsync throws a JsonException when the error response is malformed and cannot be deserialized into an ApiError object.
+    [Test]
+    public void GetAsync_ShouldThrowExceptionForMalformedErrorJson()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            """{"message": "Post not found" """);
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act & Assert
+        Assert.ThrowsAsync<JsonException>(async () =>
+        {
+            HttpResponseMessage response =
+                await httpClient.GetAsync("posts/1");
+
+            await response.Content.ReadFromJsonAsync<ApiError>();
+        });
     }
 }
