@@ -437,5 +437,37 @@ namespace TylerSupportPortal.Tests.Tests
             // Assert
             Assert.That(userOnePostCount, Is.EqualTo(10));
         }
+
+        // Verifies that GetAsync returns the expected minimum and maximum post IDs from the list of posts.
+        [Test]
+        public async Task GetAsync_ShouldReturnExpectedMinimumAndMaximumPostIds()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            int minimumId = posts!.Min(post => post.Id);
+            int maximumId = posts.Max(post => post.Id);
+
+            // Assert
+            Assert.That(minimumId, Is.EqualTo(1));
+            Assert.That(maximumId, Is.EqualTo(100));
+        }
+
+        // Verifies that GetAsync returns the expected average post ID from the list of posts.
+        [Test]
+        public async Task GetAsync_ShouldReturnExpectedAveragePostId()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            double averageId = posts!.Average(post => post.Id);
+
+            // Assert
+            Assert.That(averageId, Is.EqualTo(50.5));
+        }
     }
 }
