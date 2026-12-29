@@ -547,5 +547,14 @@ namespace TylerSupportPortal.Tests.Tests
                 response.StatusCode,
                 Is.EqualTo(HttpStatusCode.NotFound));
         }
+
+        // Verifies that GetAsync throws an exception for a post that does not exist.
+        [Test]
+        public void GetAsync_ShouldThrowExceptionForInvalidPostId()
+        {
+            // Act & Assert
+            Assert.ThrowsAsync<HttpRequestException>(async () =>
+                await _apiClient.GetAsync<ApiPost>("posts/9999"));
+        }
     }
 }
