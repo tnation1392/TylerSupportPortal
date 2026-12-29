@@ -501,5 +501,21 @@ namespace TylerSupportPortal.Tests.Tests
             // Assert
             Assert.That(containsNullPosts, Is.False);
         }
+
+        // Verifies that GetAsync returns posts that have non-empty titles.
+        [Test]
+        public async Task GetAsync_ShouldReturnPostsWithTitles()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            bool allPostsHaveTitles = posts!
+                .All(post => !string.IsNullOrWhiteSpace(post.Title));
+
+            // Assert
+            Assert.That(allPostsHaveTitles, Is.True);
+        }
     }
 }
