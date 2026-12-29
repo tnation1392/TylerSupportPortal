@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Json;
 using TylerSupportPortal.Tests.Configuration;
 using TylerSupportPortal.Tests.Models;
 using TylerSupportPortal.Tests.Services;
@@ -108,5 +109,84 @@ internal partial class ApiClientTests
         Assert.That(
             responseBody,
             Does.Contain("Post not found"));
+    }
+
+    [Test]
+    public async Task GetAsync_ShouldDeserializeErrorResponse()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.NotFound,
+            """{"message":"Post not found"}""");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/9999");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.EqualTo("Post not found"));
+    }
+
+    [Test]
+    public async Task GetAsync_ShouldReturnValidErrorModel()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            """{"message":"Invalid request"}""");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.Not.Null.And.Not.Empty);
+        Assert.That(error.Message, Is.EqualTo("Invalid request"));
+    }
+
+    // Verifies that GetAsync throws an exception for various error status codes and includes the status code in the exception.
+    [TestCase(HttpStatusCode.BadRequest)]
+    [TestCase(HttpStatusCode.Unauthorized)]
+    [TestCase(HttpStatusCode.Forbidden)]
+    [TestCase(HttpStatusCode.NotFound)]
+    [TestCase(HttpStatusCode.InternalServerError)]
+    public async Task GetAsync_ShouldThrowExceptionForErrorStatusCodes(
+    HttpStatusCode statusCode)
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(statusCode);
+
+        var httpClient = new HttpClient(handler);
+
+        var apiClient = new ApiClient(
+            httpClient,
+            new ApiConfiguration(
+                ApiEnvironment.Testing,
+                "https://example.com/"));
+
+        // Act & Assert
+        HttpRequestException? exception =
+            Assert.ThrowsAsync<HttpRequestException>(async () =>
+                await apiClient.GetAsync<ApiPost>("posts/1"));
+
+        Assert.That(exception!.StatusCode, Is.EqualTo(statusCode));
     }
 }
