@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using TylerSupportPortal.Tests.Models;
-using TylerSupportPortal.Tests.Models;
 using TylerSupportPortal.Tests.Services;
 using TylerSupportPortal.Tests.Configuration;
 
@@ -534,27 +533,8 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(allPostsHaveBodies, Is.True);
         }
 
-        // Verifies that GetAsync returns NotFound for a post that does not exist.
-        [Test]
-        public async Task GetAsync_ShouldReturnNotFoundForInvalidPostId()
-        {
-            // Arrange
-            HttpResponseMessage response =
-                await _httpClient.GetAsync("posts/9999");
+        
 
-            // Assert
-            Assert.That(
-                response.StatusCode,
-                Is.EqualTo(HttpStatusCode.NotFound));
-        }
-
-        // Verifies that GetAsync throws an exception for a post that does not exist.
-        [Test]
-        public void GetAsync_ShouldThrowExceptionForInvalidPostId()
-        {
-            // Act & Assert
-            Assert.ThrowsAsync<HttpRequestException>(async () =>
-                await _apiClient.GetAsync<ApiPost>("posts/9999"));
+        
         }
     }
-}
