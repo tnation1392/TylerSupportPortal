@@ -517,5 +517,35 @@ namespace TylerSupportPortal.Tests.Tests
             // Assert
             Assert.That(allPostsHaveTitles, Is.True);
         }
+
+        // Verifies that GetAsync returns posts that have non-empty bodies.
+        [Test]
+        public async Task GetAsync_ShouldReturnPostsWithBodies()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            bool allPostsHaveBodies = posts!
+                .All(post => !string.IsNullOrWhiteSpace(post.Body));
+
+            // Assert
+            Assert.That(allPostsHaveBodies, Is.True);
+        }
+
+        // Verifies that GetAsync returns NotFound for a post that does not exist.
+        [Test]
+        public async Task GetAsync_ShouldReturnNotFoundForInvalidPostId()
+        {
+            // Arrange
+            HttpResponseMessage response =
+                await _httpClient.GetAsync("posts/9999");
+
+            // Assert
+            Assert.That(
+                response.StatusCode,
+                Is.EqualTo(HttpStatusCode.NotFound));
+        }
     }
 }
