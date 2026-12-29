@@ -469,5 +469,37 @@ namespace TylerSupportPortal.Tests.Tests
             // Assert
             Assert.That(averageId, Is.EqualTo(50.5));
         }
+
+        // Verifies that GetAsync returns the expected average post ID for user with ID 1 from the list of posts.
+        [Test]
+        public async Task GetAsync_ShouldReturnExpectedAveragePostIdForUserOne()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            double averageId = posts!
+                .Where(post => post.UserId == 1)
+                .Average(post => post.Id);
+
+            // Assert
+            Assert.That(averageId, Is.EqualTo(5.5));
+        }
+
+        // Verifies that GetAsync returns a list of posts without any null records.
+        [Test]
+        public async Task GetAsync_ShouldReturnPostsWithoutNullRecords()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            bool containsNullPosts = posts!.Any(post => post == null);
+
+            // Assert
+            Assert.That(containsNullPosts, Is.False);
+        }
     }
 }
