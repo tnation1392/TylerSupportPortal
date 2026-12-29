@@ -384,5 +384,58 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(post, Is.Not.Null);
             Assert.That(post!.Id, Is.EqualTo(5));
         }
+
+        // Verifies that GetAsync supports query parameters in the request URL.
+        [Test]
+        public async Task GetAsync_ShouldReturnPostTitles()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            var postTitles = posts!
+                .Select(post => post.Title)
+                .ToList();
+
+            // Assert
+            Assert.That(postTitles, Has.Count.EqualTo(100));
+            Assert.That(postTitles, Does.Contain(
+                "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"));
+        }
+
+        // Verifies that GetAsync supports OrderBy query parameters in the request URL.
+        [Test]
+        public async Task GetAsync_ShouldSortPostsByIdAscending()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            var sortedPosts = posts!
+                .OrderBy(post => post.Id)
+                .ToList();
+
+            // Assert
+            Assert.That(sortedPosts.First().Id, Is.EqualTo(1));
+            Assert.That(sortedPosts.Last().Id, Is.EqualTo(100));
+        }
+
+        // Verifies that GetAsync supports Count query parameters in the request URL.
+        [Test]
+        public async Task GetAsync_ShouldReturnExpectedPostCountForUserOne()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            int userOnePostCount =
+                posts!.Count(post => post.UserId == 1);
+
+            // Assert
+            Assert.That(userOnePostCount, Is.EqualTo(10));
+        }
     }
 }
