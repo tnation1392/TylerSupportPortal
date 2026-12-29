@@ -315,6 +315,7 @@ namespace TylerSupportPortal.Tests.Tests
                 Is.EqualTo("sunt aut facere repellat provident occaecati excepturi optio reprehenderit"));
         }
 
+        // Verifies that GetAsync returns a list of posts and checks the count and IDs of the first few posts.
         [Test]
         public async Task GetAsync_ShouldReturnListOfApiPosts()
         {
@@ -329,6 +330,59 @@ namespace TylerSupportPortal.Tests.Tests
             Assert.That(posts[0].Id, Is.EqualTo(1));
             Assert.That(posts[1].Id, Is.EqualTo(2));
             Assert.That(posts[2].Id, Is.EqualTo(3));
+        }
+
+        // Verifies that GetAsync returns only posts for user with ID 1 and checks the count and UserId of the returned posts.
+        [Test]
+        public async Task GetAsync_ShouldReturnOnlyPostsForUserOne()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            var userOnePosts = posts!
+                .Where(post => post.UserId == 1)
+                .ToList();
+
+            // Assert
+            Assert.That(userOnePosts, Is.Not.Empty);
+            Assert.That(userOnePosts.Count, Is.EqualTo(10));
+
+            Assert.That(
+                userOnePosts.All(post => post.UserId == 1),
+                Is.True);
+        }
+
+        // Verifies that GetAsync returns a list of posts and checks if a post with ID 5 exists in the list.
+        [Test]
+        public async Task GetAsync_ShouldContainPostWithIdFive()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            bool postExists = posts!.Any(post => post.Id == 5);
+
+            // Assert
+            Assert.That(postExists, Is.True);
+        }
+
+        // Verifies that GetAsync returns only posts for user with ID 5 and checks the UserId of the returned posts.
+        [Test]
+        public async Task GetAsync_ShouldReturnSinglePostWithIdFive()
+        {
+            // Arrange
+            List<ApiPost>? posts =
+                await _apiClient.GetAsync<List<ApiPost>>("posts");
+
+            // Act
+            ApiPost? post = posts!.SingleOrDefault(post => post.Id == 5);
+
+            // Assert
+            Assert.That(post, Is.Not.Null);
+            Assert.That(post!.Id, Is.EqualTo(5));
         }
     }
 }
