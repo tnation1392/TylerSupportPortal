@@ -9,6 +9,21 @@ namespace TylerSupportPortal.Tests.Tests;
 
 internal partial class ApiClientTests
 {
+
+    private static HttpClient CreateFakeHttpClient(
+    HttpStatusCode statusCode,
+    string responseBody = "")
+    {
+        var handler = new FakeHttpMessageHandler(
+            statusCode,
+            responseBody);
+
+        return new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+    }
+
     [Test]
     public async Task GetAsync_ShouldReturnNotFoundForInvalidPostId()
     {
@@ -116,14 +131,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldDeserializeErrorResponse()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.NotFound,
             """{"message":"Post not found"}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
