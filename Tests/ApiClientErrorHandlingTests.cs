@@ -63,10 +63,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldThrowExceptionForServerError()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
-            HttpStatusCode.InternalServerError);
-
-        var httpClient = new HttpClient(handler);
+        var httpClient = CreateFakeHttpClient(
+            HttpStatusCode.InternalServerError,
+            """{"message":"Internal server error"}""");
 
         var apiClient = new ApiClient(
             httpClient,
@@ -101,14 +100,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldReturnExpectedErrorMessage()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.NotFound,
             """{"message":"Post not found"}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
@@ -151,14 +145,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldReturnValidErrorModel()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
             """{"message":"Invalid request"}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
@@ -213,14 +202,9 @@ internal partial class ApiClientTests
         string json =
             $$"""{"message":"{{expectedMessage}}"}""";
 
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
             json);
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
@@ -239,14 +223,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldHandleErrorResponseWithoutMessage()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
             """{"status":400}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
@@ -265,14 +244,8 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldHandleEmptyErrorResponse()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
-            HttpStatusCode.BadRequest,
-            "");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
+        var httpClient = CreateFakeHttpClient(
+            HttpStatusCode.BadRequest);
 
         // Act
         HttpResponseMessage response =
@@ -293,14 +266,9 @@ internal partial class ApiClientTests
     public void GetAsync_ShouldThrowExceptionForMalformedErrorJson()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
-            """{"message": "Post not found" """);
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
+            """{"message": "Invalid request" """);
 
         // Act & Assert
         Assert.ThrowsAsync<JsonException>(async () =>
@@ -317,14 +285,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldHandleUnexpectedErrorJsonStructure()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
             """{"error":{"description":"Invalid request"}}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
@@ -343,14 +306,9 @@ internal partial class ApiClientTests
     public async Task GetAsync_ShouldValidateRequiredErrorMessage()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(
+        var httpClient = CreateFakeHttpClient(
             HttpStatusCode.BadRequest,
             """{"message":"Invalid request"}""");
-
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://example.com/")
-        };
 
         // Act
         HttpResponseMessage response =
