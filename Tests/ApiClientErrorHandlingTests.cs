@@ -301,4 +301,57 @@ internal partial class ApiClientTests
             await response.Content.ReadFromJsonAsync<ApiError>();
         });
     }
+
+    // Verifies that GetAsync correctly handles error responses that have an unexpected JSON structure and cannot be deserialized into an ApiError object.
+    [Test]
+    public async Task GetAsync_ShouldHandleUnexpectedErrorJsonStructure()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            """{"error":{"description":"Invalid request"}}""");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/1");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.Null);
+    }
+
+    // Verifies that GetAsync correctly validates the error message returned by the API when the status code indicates a bad request.
+    [Test]
+    public async Task GetAsync_ShouldValidateRequiredErrorMessage()
+    {
+        // Arrange
+        var handler = new FakeHttpMessageHandler(
+            HttpStatusCode.BadRequest,
+            """{"message":"Invalid request"}""");
+
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://example.com/")
+        };
+
+        // Act
+        HttpResponseMessage response =
+            await httpClient.GetAsync("posts/1");
+
+        ApiError? error =
+            await response.Content.ReadFromJsonAsync<ApiError>();
+
+        // Assert
+        Assert.That(error, Is.Not.Null);
+        Assert.That(error!.Message, Is.Not.Null.And.Not.Empty);
+        Assert.That(error.Message, Does.Contain("Invalid"));
+    }
 }
